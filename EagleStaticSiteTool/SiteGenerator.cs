@@ -27,15 +27,16 @@ public static class SiteGenerator
         string dataJs = $"window.__EAGLE_SITE_DATA__ = {siteDataJson};";
         string styles = ReadAsset("styles.css");
         string appJs = ReadAsset("app.js");
-        string favicon = ReadAsset("favicon.svg");
+        byte[] logo = ReadAssetBytes("logo.png");
+        byte[] favicon = ReadAssetBytes("favicon.ico");
 
         File.WriteAllText(Path.Combine(outputPath, "data.json"), siteDataJson);
         File.WriteAllText(Path.Combine(outputPath, "data.js"), dataJs);
         File.WriteAllText(Path.Combine(outputPath, "styles.css"), styles);
         File.WriteAllText(Path.Combine(outputPath, "app.js"), appJs);
-        File.WriteAllText(Path.Combine(outputPath, "favicon.svg"), favicon);
-        CopyBinaryAsset("favicon.ico", Path.Combine(outputPath, "favicon.ico"));
-        File.WriteAllText(Path.Combine(outputPath, "index.html"), BuildIndexHtml(siteData, styles, appJs, dataJs, favicon));
+        File.WriteAllBytes(Path.Combine(outputPath, "logo.png"), logo);
+        File.WriteAllBytes(Path.Combine(outputPath, "favicon.ico"), favicon);
+        File.WriteAllText(Path.Combine(outputPath, "index.html"), BuildIndexHtml(siteData, styles, appJs, dataJs, logo, favicon));
     }
 
     private static string BuildIndexHtml(
@@ -43,7 +44,8 @@ public static class SiteGenerator
         string styles,
         string appJs,
         string dataJs,
-        string favicon)
+        byte[] logo,
+        byte[] favicon)
     {
         string html = ReadAsset("index.html");
         string siteName = siteData.SiteName;
@@ -53,8 +55,8 @@ public static class SiteGenerator
         html = html.Replace("{{SITE_NAME}}", HtmlEncode(siteName));
         html = html.Replace("{{IMAGE_COUNT}}", imageCount);
         html = html.Replace("{{UPDATED_AT}}", HtmlEncode(updatedAt));
-        html = html.Replace("./favicon.svg", $"./favicon.svg?v={ShortHash(favicon)}");
-        html = html.Replace("./favicon.ico", "./favicon.ico?v=1");
+        html = html.Replace("./logo.png", $"./logo.png?v={ShortHash(logo)}");
+        html = html.Replace("./favicon.ico", $"./favicon.ico?v={ShortHash(favicon)}");
         html = html.Replace("./styles.css", $"./styles.css?v={ShortHash(styles)}");
         html = html.Replace("./data.js", $"./data.js?v={ShortHash(dataJs)}");
         html = html.Replace("./app.js", $"./app.js?v={ShortHash(appJs)}");
@@ -69,7 +71,12 @@ public static class SiteGenerator
 
     private static string ShortHash(string content)
     {
-        byte[] hash = SHA256.HashData(Encoding.UTF8.GetBytes(content));
+        return ShortHash(Encoding.UTF8.GetBytes(content));
+    }
+
+    private static string ShortHash(byte[] content)
+    {
+        byte[] hash = SHA256.HashData(content);
         return Convert.ToHexString(hash)[..10].ToLowerInvariant();
     }
 
@@ -343,9 +350,9 @@ public static class SiteGenerator
         return File.ReadAllText(FindAsset(fileName));
     }
 
-    private static void CopyBinaryAsset(string fileName, string destinationPath)
+    private static byte[] ReadAssetBytes(string fileName)
     {
-        File.Copy(FindAsset(fileName), destinationPath, overwrite: true);
+        return File.ReadAllBytes(FindAsset(fileName));
     }
 
     private static string FindAsset(string fileName)

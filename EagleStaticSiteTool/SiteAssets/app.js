@@ -26,7 +26,7 @@ const sortSelect = document.getElementById("sortSelect");
 const tagFilters = document.getElementById("tagFilters");
 const clearFilters = document.getElementById("clearFilters");
 const breadcrumb = document.getElementById("breadcrumb");
-const libraryName = document.getElementById("libraryName");
+const siteNameLabel = document.getElementById("siteName");
 const leftPanel = document.getElementById("leftPanel");
 const openFolderPanel = document.getElementById("openFolderPanel");
 const closeFolderPanel = document.getElementById("closeFolderPanel");
@@ -67,7 +67,7 @@ function main() {
   siteData.publishTag = siteData.publishTag || siteData.PublishTag || "发布";
   siteData.generatedAt = siteData.generatedAt || siteData.GeneratedAt || "";
   const siteName = siteData.siteName || siteData.SiteName || "拾光图集";
-  libraryName.textContent = siteName;
+  if (siteNameLabel) siteNameLabel.textContent = siteName;
   document.title = siteName;
   renderStatusBar();
 
@@ -362,7 +362,6 @@ function updateFilter(opts = {}) {
   if ("sortBy" in opts) filterState.sortBy = opts.sortBy;
   if (opts.resetSelectedImage) selectedImageId = null;
   savePrefs();
-  syncUrlHash({ replace: true });
   renderFolders();
   renderTagFilters();
   renderBreadcrumb();
@@ -497,7 +496,6 @@ function renderVirtualWindow() {
 
     card.onclick = () => {
       selectedImageId = image.id;
-      syncUrlHash({ replace: true });
       renderVirtualWindow();
       renderDetail(image);
     };
@@ -617,25 +615,15 @@ function showToast(message) {
   showToast._timer = setTimeout(() => toast.classList.remove("is-show"), 1600);
 }
 
-function buildShareUrl(imageId) {
-  const url = new URL(location.href);
-  url.search = "";
-  url.hash = imageId ? `img=${encodeURIComponent(imageId)}` : "";
-  return url.toString();
-}
-
-function syncUrlHash(opts = {}) {
-  const next = selectedImageId ? `#img=${encodeURIComponent(selectedImageId)}` : "";
-  if (opts.replace) history.replaceState(null, "", next || location.pathname + location.search);
-  else history.pushState(null, "", next || location.pathname + location.search);
-}
-
 function applyDeepLinkFromLocation(opts = {}) {
   const hash = location.hash || "";
   const match = hash.match(/^#img=(.+)$/);
   if (!match) return;
   const id = decodeURIComponent(match[1]);
   const image = siteData.images.find((x) => x.id === id);
+  if (location.hash) {
+    history.replaceState(null, "", location.pathname + location.search);
+  }
   if (!image) return;
   selectedImageId = id;
   filterState.libraryId = image.libraryId || null;
@@ -657,7 +645,6 @@ function openLightboxAt(index) {
   lightboxIndex = index;
   const image = filteredImages[index];
   selectedImageId = image.id;
-  syncUrlHash({ replace: true });
 
   const originalSrc = originalOf(image);
   if (lightboxCloseTimer) {
@@ -718,7 +705,6 @@ clearFilters.addEventListener("click", () => {
   sortSelect.value = "latest";
   selectedImageId = null;
   savePrefs();
-  syncUrlHash({ replace: true });
   renderFolders();
   renderTagFilters();
   renderBreadcrumb();
@@ -747,6 +733,7 @@ window.addEventListener("keydown", (e) => {
 });
 
 window.addEventListener("hashchange", () => {
+  if (!location.hash) return;
   applyDeepLinkFromLocation({ openLightboxIfPresent: true });
   renderFolders();
   renderBreadcrumb();

@@ -80,7 +80,7 @@ dotnet run --project ./EagleStaticSiteTool -- "D:\Dropbox\MyLib.library" ./Eagle
 | `SERVER_USER` | SSH 用户 |
 | `SERVER_SSH_KEY` | 专用部署私钥。服务器侧用 rrsync 把该钥匙限制在站点根目录，workflow 的 rsync 目标写 `/` |
 
-部署成功后可删除旧的 `SERVER_PASSWORD`。自建站若对 `data.js` / `app.js` / `styles.css` 设置了长期缓存，生成页会给这些文件加上内容哈希参数，避免继续读到旧版本。
+自建站的 `index.html`、`data.js`、`app.js`、`styles.css` 和 `data.json` 使用短缓存；图片可以继续长期缓存。生成页会给脚本、样式和 Logo 加上内容哈希参数。
 
 ### Dropbox 授权注意
 
@@ -95,7 +95,7 @@ dotnet run --project ./EagleStaticSiteTool -- "D:\Dropbox\MyLib.library" ./Eagle
 - 右侧：详情（预览为缩略图，点击打开原图灯箱）
 - 灯箱：左右翻页、Esc 关闭、缩放动画
 - 面包屑可回上级；`/` 聚焦搜索
-- URL `#img=图片ID` 可直达某张图
+- 打开图片时地址栏保持站点首页地址
 - 底部状态栏显示已发布数量，以及这次生成的最新更新时间
 - 折叠、排序、筛选等偏好会记在浏览器 `localStorage`
 

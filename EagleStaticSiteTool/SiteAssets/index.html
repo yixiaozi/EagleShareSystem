@@ -7,8 +7,8 @@
   <meta name="description" content="{{SITE_NAME}}：从 Eagle 素材库同步的公开图集。" />
   <meta property="og:title" content="{{SITE_NAME}}" />
   <meta property="og:description" content="最新更新：{{UPDATED_AT}}，已发布 {{IMAGE_COUNT}} 张。" />
-  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
-  <link rel="alternate icon" href="./favicon.ico" />
+  <link rel="icon" href="./favicon.ico" />
+  <link rel="apple-touch-icon" href="./logo.png" />
   <link rel="stylesheet" href="./styles.css" />
   <script defer src="https://umami.mantoublog.top/script.js" data-website-id="ea193032-17d6-466b-b32d-c3031d0ecdde"></script>
   <script defer src="https://umami.mantoublog.top/recorder.js" data-website-id="ea193032-17d6-466b-b32d-c3031d0ecdde"></script>
@@ -16,7 +16,10 @@
 <body>
   <div class="app-shell">
     <aside class="left-panel" id="leftPanel">
-      <div class="brand" id="libraryName">{{SITE_NAME}}</div>
+      <div class="brand" id="libraryName">
+        <img src="./logo.png" alt="" width="28" height="28" />
+        <span id="siteName">{{SITE_NAME}}</span>
+      </div>
       <button id="closeFolderPanel" class="mobile-close" type="button">收起分类</button>
       <nav id="folderTree" class="folder-tree"></nav>
     </aside>
