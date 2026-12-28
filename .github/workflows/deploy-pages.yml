@@ -94,7 +94,7 @@ jobs:
           rsync -avz --checksum --delete \
             -e "ssh $SSH_OPTS" \
             ./EagleSiteOutput/ \
-            "${SERVER_USER}@${SERVER_IP}:${SERVER_EAGLEPATH}/"
+            "${SERVER_USER}@${SERVER_IP}:/"
           echo "Server deploy done: https://eagle.mantoublog.top/"
 
       - name: Setup Pages
