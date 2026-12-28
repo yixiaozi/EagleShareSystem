@@ -1,9 +1,13 @@
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Unicode;
 
 public static class SiteGenerator
 {
+    public const string DefaultSiteName = "拾光图集";
+
     private static readonly JsonSerializerOptions SiteJsonOptions = new()
     {
         WriteIndented = true,
@@ -14,12 +18,64 @@ public static class SiteGenerator
     public static void WriteSite(SiteDataDto siteData, string outputPath)
     {
         Directory.CreateDirectory(outputPath);
+        if (string.IsNullOrWhiteSpace(siteData.SiteName))
+        {
+            siteData.SiteName = DefaultSiteName;
+        }
+
         string siteDataJson = JsonSerializer.Serialize(siteData, SiteJsonOptions);
+        string dataJs = $"window.__EAGLE_SITE_DATA__ = {siteDataJson};";
+        string styles = ReadAsset("styles.css");
+        string appJs = ReadAsset("app.js");
+        string favicon = ReadAsset("favicon.svg");
+
         File.WriteAllText(Path.Combine(outputPath, "data.json"), siteDataJson);
-        File.WriteAllText(Path.Combine(outputPath, "data.js"), $"window.__EAGLE_SITE_DATA__ = {siteDataJson};");
-        File.WriteAllText(Path.Combine(outputPath, "index.html"), ReadAsset("index.html"));
-        File.WriteAllText(Path.Combine(outputPath, "styles.css"), ReadAsset("styles.css"));
-        File.WriteAllText(Path.Combine(outputPath, "app.js"), ReadAsset("app.js"));
+        File.WriteAllText(Path.Combine(outputPath, "data.js"), dataJs);
+        File.WriteAllText(Path.Combine(outputPath, "styles.css"), styles);
+        File.WriteAllText(Path.Combine(outputPath, "app.js"), appJs);
+        File.WriteAllText(Path.Combine(outputPath, "favicon.svg"), favicon);
+        CopyBinaryAsset("favicon.ico", Path.Combine(outputPath, "favicon.ico"));
+        File.WriteAllText(Path.Combine(outputPath, "index.html"), BuildIndexHtml(siteData, styles, appJs, dataJs, favicon));
+    }
+
+    private static string BuildIndexHtml(
+        SiteDataDto siteData,
+        string styles,
+        string appJs,
+        string dataJs,
+        string favicon)
+    {
+        string html = ReadAsset("index.html");
+        string siteName = siteData.SiteName;
+        string updatedAt = FormatChinaTime(siteData.GeneratedAt);
+        string imageCount = siteData.Images.Count.ToString();
+
+        html = html.Replace("{{SITE_NAME}}", HtmlEncode(siteName));
+        html = html.Replace("{{IMAGE_COUNT}}", imageCount);
+        html = html.Replace("{{UPDATED_AT}}", HtmlEncode(updatedAt));
+        html = html.Replace("./favicon.svg", $"./favicon.svg?v={ShortHash(favicon)}");
+        html = html.Replace("./favicon.ico", "./favicon.ico?v=1");
+        html = html.Replace("./styles.css", $"./styles.css?v={ShortHash(styles)}");
+        html = html.Replace("./data.js", $"./data.js?v={ShortHash(dataJs)}");
+        html = html.Replace("./app.js", $"./app.js?v={ShortHash(appJs)}");
+        return html;
+    }
+
+    public static string FormatChinaTime(DateTimeOffset value)
+    {
+        DateTimeOffset china = value.ToOffset(TimeSpan.FromHours(8));
+        return china.ToString("yyyy/MM/dd HH:mm");
+    }
+
+    private static string ShortHash(string content)
+    {
+        byte[] hash = SHA256.HashData(Encoding.UTF8.GetBytes(content));
+        return Convert.ToHexString(hash)[..10].ToLowerInvariant();
+    }
+
+    private static string HtmlEncode(string value)
+    {
+        return System.Net.WebUtility.HtmlEncode(value);
     }
 
     public static void WriteFromSyncState(
@@ -165,7 +221,7 @@ public static class SiteGenerator
 
         var siteData = new SiteDataDto
         {
-            SiteName = "Eagle Multi Library",
+            SiteName = DefaultSiteName,
             GeneratedAt = DateTimeOffset.Now,
             PublishTag = publishTag,
             Libraries = librariesData.OrderBy(l => l.Name, StringComparer.OrdinalIgnoreCase).ToList(),
@@ -284,6 +340,16 @@ public static class SiteGenerator
 
     private static string ReadAsset(string fileName)
     {
+        return File.ReadAllText(FindAsset(fileName));
+    }
+
+    private static void CopyBinaryAsset(string fileName, string destinationPath)
+    {
+        File.Copy(FindAsset(fileName), destinationPath, overwrite: true);
+    }
+
+    private static string FindAsset(string fileName)
+    {
         string[] candidates =
         [
             Path.Combine(AppContext.BaseDirectory, "SiteAssets", fileName),
@@ -296,7 +362,7 @@ public static class SiteGenerator
         {
             if (File.Exists(candidate))
             {
-                return File.ReadAllText(candidate);
+                return candidate;
             }
         }
 

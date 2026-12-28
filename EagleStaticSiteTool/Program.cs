@@ -186,7 +186,7 @@ List<string> allTags = imageItems
 
 var siteData = new SiteDataDto
 {
-    SiteName = "Eagle Multi Library",
+    SiteName = SiteGenerator.DefaultSiteName,
     GeneratedAt = DateTimeOffset.Now,
     PublishTag = publishTag,
     Libraries = librariesData,

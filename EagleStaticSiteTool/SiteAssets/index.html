@@ -3,7 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Eagle 静态图库</title>
+  <title>{{SITE_NAME}}</title>
+  <meta name="description" content="{{SITE_NAME}}：从 Eagle 素材库同步的公开图集。" />
+  <meta property="og:title" content="{{SITE_NAME}}" />
+  <meta property="og:description" content="最新更新：{{UPDATED_AT}}，已发布 {{IMAGE_COUNT}} 张。" />
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <link rel="alternate icon" href="./favicon.ico" />
   <link rel="stylesheet" href="./styles.css" />
   <script defer src="https://umami.mantoublog.top/script.js" data-website-id="ea193032-17d6-466b-b32d-c3031d0ecdde"></script>
   <script defer src="https://umami.mantoublog.top/recorder.js" data-website-id="ea193032-17d6-466b-b32d-c3031d0ecdde"></script>
@@ -11,7 +16,7 @@
 <body>
   <div class="app-shell">
     <aside class="left-panel" id="leftPanel">
-      <div class="brand" id="libraryName">Eagle Multi Library</div>
+      <div class="brand" id="libraryName">{{SITE_NAME}}</div>
       <button id="closeFolderPanel" class="mobile-close" type="button">收起分类</button>
       <nav id="folderTree" class="folder-tree"></nav>
     </aside>
@@ -69,8 +74,8 @@
     </div>
   </div>
   <footer class="status-bar" id="statusBar">
-    <span id="siteImageCount">已发布 -</span>
-    <span id="siteUpdatedAt">最新更新：-</span>
+    <span id="siteImageCount">已发布 {{IMAGE_COUNT}} 张</span>
+    <span id="siteUpdatedAt">最新更新：{{UPDATED_AT}}</span>
   </footer>
   <script src="./data.js"></script>
   <script src="./app.js"></script>

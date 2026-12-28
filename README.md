@@ -1,6 +1,6 @@
-# EagleShareSystem
+# 拾光图集
 
-把 **Eagle 素材库**里打了「发布」标签的图片，自动生成可浏览的静态图站，并同步到 **GitHub Pages** 与自建站点（如 [eagle.mantoublog.top](https://eagle.mantoublog.top/)）。
+把 **Eagle 素材库**里打了「发布」标签的图片，自动生成可浏览的静态图站「拾光图集」，并同步到 **GitHub Pages** 与自建站点（如 [eagle.mantoublog.top](https://eagle.mantoublog.top/)）。
 
 适合库很大（例如十万级）、但真正要公开的图不多的场景：完整库可放在 Dropbox，CI **只跟增量变更**，不会每次扫描整库。
 
@@ -11,7 +11,8 @@
 - 生成静态站点：分类树、搜索、标签筛选、面包屑、灯箱预览
 - 列表默认用 **缩略图**，打开大图再加载原图
 - 删除图 / 去掉「发布」/ Eagle 回收站后，下次同步会从站点移除
-- 同时部署到 GitHub Pages 与服务器（SSH + rsync 增量）
+- 同时部署到 GitHub Pages 与服务器（SSH 密钥 + rsync 增量）
+- 页面底部状态栏显示已发布数量和站点最新更新时间
 
 ## 仓库结构
 
@@ -29,7 +30,7 @@ EagleDemo*.library/      # 本地演示库（可选）
 2. **已发布清单**：同一 state 里的 `Images` / `Libraries`  
    每次按这份清单重新生成站点；变更只负责更新清单。
 3. **标签过滤**：只有带「发布」的图会进入清单；去掉标签或删除后下次同步下架。
-4. **部署**：生成 `EagleSiteOutput` → 上传 Pages；同时用 `rsync --checksum` 增量同步到服务器。
+4. **部署**：生成 `EagleSiteOutput` → 上传 Pages；同时用 `rsync --checksum` 增量同步到服务器。服务器和 Pages 都成功后，才回写 `.eagle-sync/state.json`。
 
 ## 本地生成
 
@@ -71,14 +72,15 @@ dotnet run --project ./EagleStaticSiteTool -- "D:\Dropbox\MyLib.library" ./Eagle
 
 可选：`DROPBOX_BOOTSTRAP_MODE=cursor`（默认，只从当前时刻起跟踪）；`since-scan` 会按日期全量列举，大库极慢，不推荐。
 
-**自建服务器（SSH）**
+**自建服务器（SSH 密钥）**
 
 | 名称 | 说明 |
 |------|------|
 | `SERVER_IP` | 主机 |
 | `SERVER_USER` | SSH 用户 |
-| `SERVER_PASSWORD` | SSH 密码（服务器需允许密码登录） |
-| `SERVER_EAGLEPATH` | 站点根目录（Nginx 指向的目录） |
+| `SERVER_SSH_KEY` | 专用部署私钥。服务器侧用 rrsync 把该钥匙限制在站点根目录，workflow 的 rsync 目标写 `/` |
+
+部署成功后可删除旧的 `SERVER_PASSWORD`。自建站若对 `data.js` / `app.js` / `styles.css` 设置了长期缓存，生成页会给这些文件加上内容哈希参数，避免继续读到旧版本。
 
 ### Dropbox 授权注意
 
@@ -94,6 +96,7 @@ dotnet run --project ./EagleStaticSiteTool -- "D:\Dropbox\MyLib.library" ./Eagle
 - 灯箱：左右翻页、Esc 关闭、缩放动画
 - 面包屑可回上级；`/` 聚焦搜索
 - URL `#img=图片ID` 可直达某张图
+- 底部状态栏显示已发布数量，以及这次生成的最新更新时间
 - 折叠、排序、筛选等偏好会记在浏览器 `localStorage`
 
 ## 常见问题

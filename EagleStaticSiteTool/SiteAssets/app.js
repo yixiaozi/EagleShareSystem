@@ -66,7 +66,9 @@ function main() {
   siteData.allTags = siteData.allTags || siteData.AllTags || [];
   siteData.publishTag = siteData.publishTag || siteData.PublishTag || "发布";
   siteData.generatedAt = siteData.generatedAt || siteData.GeneratedAt || "";
-  libraryName.textContent = siteData.siteName || "Eagle Multi Library";
+  const siteName = siteData.siteName || siteData.SiteName || "拾光图集";
+  libraryName.textContent = siteName;
+  document.title = siteName;
   renderStatusBar();
 
   loadPrefs();

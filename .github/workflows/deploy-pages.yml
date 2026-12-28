@@ -40,11 +40,12 @@ jobs:
         with:
           dotnet-version: "9.0.x"
 
-      - name: Cache Dropbox assets
-        uses: actions/cache@v4
+      - name: Restore Dropbox assets
+        id: asset-cache
+        uses: actions/cache/restore@v4
         with:
           path: .eagle-sync/cache
-          key: eagle-cache-${{ github.run_id }}
+          key: eagle-cache-${{ hashFiles('.eagle-sync/state.json') }}
           restore-keys: |
             eagle-cache-
 
@@ -59,18 +60,20 @@ jobs:
           DROPBOX_STAGING_PATH: ${{ vars.DROPBOX_STAGING_PATH || secrets.DROPBOX_STAGING_PATH || '' }}
         run: dotnet run --project ./EagleStaticSiteTool -c Release -- dropbox ./EagleSiteOutput 发布
 
-      - name: Persist sync state
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          mkdir -p .eagle-sync
-          git add .eagle-sync/state.json
-          if git diff --cached --quiet; then
-            echo "No sync state changes."
-          else
-            git commit -m "chore: update Dropbox sync state [skip ci]"
-            git push
-          fi
+      - name: Save Dropbox assets
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: .eagle-sync/cache
+          key: eagle-cache-${{ hashFiles('.eagle-sync/state.json') }}
+
+      - name: Upload sync state
+        uses: actions/upload-artifact@v4
+        with:
+          name: eagle-sync-state
+          path: .eagle-sync/state.json
+          if-no-files-found: error
+          retention-days: 1
 
       - name: Install rsync
         run: sudo apt-get update && sudo apt-get install -y rsync
@@ -80,10 +83,9 @@ jobs:
           SERVER_SSH_KEY: ${{ secrets.SERVER_SSH_KEY }}
           SERVER_IP: ${{ secrets.SERVER_IP }}
           SERVER_USER: ${{ secrets.SERVER_USER }}
-          SERVER_EAGLEPATH: ${{ secrets.SERVER_EAGLEPATH }}
         run: |
           set -euo pipefail
-          if [ -z "${SERVER_IP:-}" ] || [ -z "${SERVER_USER:-}" ] || [ -z "${SERVER_EAGLEPATH:-}" ] || [ -z "${SERVER_SSH_KEY:-}" ]; then
+          if [ -z "${SERVER_IP:-}" ] || [ -z "${SERVER_USER:-}" ] || [ -z "${SERVER_SSH_KEY:-}" ]; then
             echo "Server secrets missing; skip remote deploy."
             exit 0
           fi
@@ -115,3 +117,31 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+  persist-state:
+    needs: [build, deploy-pages]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download sync state
+        uses: actions/download-artifact@v4
+        with:
+          name: eagle-sync-state
+          path: .eagle-sync
+
+      - name: Persist sync state
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p .eagle-sync
+          git add .eagle-sync/state.json
+          if git diff --cached --quiet; then
+            echo "No sync state changes."
+          else
+            git commit -m "chore: update Dropbox sync state [skip ci]"
+            git push
+          fi
