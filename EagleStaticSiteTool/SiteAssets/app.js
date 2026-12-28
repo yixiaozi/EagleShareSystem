@@ -65,7 +65,9 @@ function main() {
   siteData.libraries = siteData.libraries || siteData.Libraries || [];
   siteData.allTags = siteData.allTags || siteData.AllTags || [];
   siteData.publishTag = siteData.publishTag || siteData.PublishTag || "发布";
+  siteData.generatedAt = siteData.generatedAt || siteData.GeneratedAt || "";
   libraryName.textContent = siteData.siteName || "Eagle Multi Library";
+  renderStatusBar();
 
   loadPrefs();
   initFolderCollapseDefaults();
@@ -553,6 +555,29 @@ function formatBytes(bytes) {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+function renderStatusBar() {
+  const countEl = document.getElementById("siteImageCount");
+  const updatedEl = document.getElementById("siteUpdatedAt");
+  const count = Array.isArray(siteData.images) ? siteData.images.length : 0;
+  if (countEl) countEl.textContent = `已发布 ${count} 张`;
+  if (updatedEl) updatedEl.textContent = `最新更新：${formatSiteUpdatedAt(siteData.generatedAt)}`;
+}
+
+function formatSiteUpdatedAt(value) {
+  if (!value) return "-";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "-";
+  return new Intl.DateTimeFormat("zh-CN", {
+    timeZone: "Asia/Shanghai",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false
+  }).format(date).replaceAll("-", "/");
 }
 
 function formatMsTime(ms) {

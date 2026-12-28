@@ -11,14 +11,21 @@
   --grid-pad: 16px;
 }
 * { box-sizing: border-box; }
+html, body { height: 100%; }
 body {
   margin: 0;
   font-family: "Segoe UI", "PingFang SC", sans-serif;
   background: var(--bg);
   color: var(--text);
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
 }
 .app-shell {
-  height: 100vh;
+  flex: 1;
+  min-height: 0;
+  height: auto;
   display: grid;
   grid-template-columns: 280px 1fr 320px;
 }
@@ -322,10 +329,28 @@ h2 { margin: 0 0 12px; font-size: 16px; }
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.status-bar {
+  flex: 0 0 auto;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 14px;
+  border-top: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--muted);
+  font-size: 12px;
+}
+.status-bar span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .toast {
   position: fixed;
   left: 50%;
-  bottom: 28px;
+  bottom: 48px;
   transform: translateX(-50%);
   background: #2a303a;
   border: 1px solid var(--border);
@@ -340,11 +365,20 @@ h2 { margin: 0 0 12px; font-size: 16px; }
 .toast.is-show { opacity: 1; }
 
 @media (max-width: 900px) {
-  .app-shell {
+  body {
     height: auto;
     min-height: 100vh;
+    overflow: auto;
+  }
+  .app-shell {
+    height: auto;
+    min-height: calc(100vh - 32px);
     grid-template-columns: 1fr;
     grid-template-rows: auto auto;
+  }
+  .status-bar {
+    position: sticky;
+    bottom: 0;
   }
   .left-panel {
     position: fixed;
