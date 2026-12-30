@@ -1,5 +1,5 @@
 {
-  "Cursor": "AAb4DUpH-Zc2kvkZQ9bNi9l8KxvrSE6ReO9zDJy9fjJCJpkrZYLXesxY0-ynDpSgggKL-fpcBd00EsklHG35qUWjf43ZGBcCVgpdO4kA5_3tSGWOPHzvFEIQIi_unhQ3tVAVBRNpKSy1b5KdghrRc3tdTz_Psi3EzJoFpye72fJkcTXWSLlQ4e1IH9tm45oo380SP4FzhJqJwHrwepNcoRTi",
+  "Cursor": "AAZgRw8jS3beE92t70npbHxghVPm6bH5kVunM39ABp0oAR8E5NVJUBlLhwck1rWqh24wYrNDa7--o4ZShpkueXPbcXqUGIdSD_PABWICxN4HxJERoRYPPPaIjX_kVgaSI34WB0lApEMwrb2hnleHQpFTE2YnDESljULkvQc6-txHVUuMvAWMX9c_BhCpA2ztpwrp4nXcsPNvtnGPxn8ko_RD",
   "RootPath": "/Eagle",
   "Since": "2026-09-01T00:00:00.0000000\u002B08:00",
   "BootstrapCompleted": true,
@@ -6494,6 +6494,13 @@
       "SourcePath": "/Eagle/yixiaozi.library/images/MXP06YY5RLO7W.info/IMG_8076.png",
       "StagingPath": "/Share/iCloud-Inbox/IMG_8076.png",
       "StagedAt": "2026-12-15T22:02:59.0914840\u002B00:00"
+    },
+    "/Eagle/SPO.library/images/MY9QAX5IECAFM.info/metadata.json": {
+      "MetadataPath": "/Eagle/SPO.library/images/MY9QAX5IECAFM.info/metadata.json",
+      "ImageId": "MY9QAX5IECAFM",
+      "SourcePath": "/Eagle/SPO.library/images/MY9QAX5IECAFM.info/Clipboard - 2026-12-30 14.03.04.png",
+      "StagingPath": "/Share/iCloud-Inbox/Clipboard - 2026-12-30 14.03.04.png",
+      "StagedAt": "2026-12-30T10:01:38.9143217\u002B00:00"
     }
   },
   "KnownImageIds": [
@@ -7651,7 +7658,8 @@
     "MXP06YY5CO19F",
     "MXP06YY5PPMY6",
     "MXP06YY5R3PBH",
-    "MXP06YY5RLO7W"
+    "MXP06YY5RLO7W",
+    "MY9QAX5IECAFM"
   ],
   "PendingStageInfoDirs": []
 }
